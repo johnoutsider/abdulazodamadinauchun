@@ -32,6 +32,11 @@ async function main() {
     );
   }
 
+  // 16.11.2026: "Yashirin" o'rniga "Bilvosita" (tadqiqotchi o'zgartirmagan bo'lsa)
+  await pool.query(
+    "UPDATE strategies SET name_uz='Bilvosita (off-record)' WHERE code='offrecord' AND name_uz='Yashirin (off-record)'",
+  );
+
   const { rows } = await pool.query("SELECT count(*)::int AS n FROM units");
   if (rows[0].n === 0 && process.env.SEED_SAMPLES !== "0") {
     for (const u of SAMPLE_UNITS) {
