@@ -13,7 +13,7 @@ export const STRATEGIES: SeedStrategy[] = [
   { code: "negative", uz: "Salbiy xushmuomalalik", en: "Negative politeness",
     descUz: "Tinglovchining erkinligi va mustaqilligini hurmat qilish, majburlamaslik.",
     descEn: "Respects the hearer's autonomy; avoids imposition." },
-  { code: "offrecord", uz: "Yashirin (off-record)", en: "Off-record",
+  { code: "offrecord", uz: "Bilvosita (off-record)", en: "Off-record",
     descUz: "Ishora, kinoya yoki noaniq ifoda; talab bilvosita bildiriladi.",
     descEn: "Indirect hints or ambiguity; the request is implied rather than stated." },
   { code: "pos_compliment", uz: "Kompliment, e'tibor berish", en: "Compliment / notice hearer", parent: "positive",

@@ -63,7 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <Logo />
       <span className="leading-tight">
         <span className="block font-serif text-[1.05rem] font-semibold text-slate-900">{t("appName")}</span>
-        <span className="block text-[0.68rem] uppercase tracking-wider text-slate-500">PhD · Sociopragmatics</span>
+        <span className="hidden text-[0.68rem] uppercase tracking-wider text-slate-500 sm:block">PhD · Sociopragmatics</span>
       </span>
     </Link>
   );
@@ -95,19 +95,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   if (!user) {
     return html(
       <>
-        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur">
-          <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-4 py-3 text-sm sm:px-6">
-            <div className="mr-4">{brand}</div>
-            <div className="order-last -mx-3 flex w-full gap-1 overflow-x-auto pt-2 lg:order-none lg:mx-0 lg:w-auto lg:pt-0">
-              <Link href="/analyze" className={link}>{t("nav_analyze")}</Link>
-              <Link href="/corpus" className={link}>{t("nav_corpus")}</Link>
-              <Link href="/survey" className={link}>{t("nav_survey")}</Link>
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+          <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-3 py-3 text-sm sm:px-6">
+            <div className="sm:mr-2 lg:mr-4">{brand}</div>
+            {/* Kichik ekranda bo'limlar ikkinchi qatorda, til tugmasi shu qator oxirida */}
+            <div className="order-last -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-1 overflow-x-auto pt-2 lg:order-none lg:mx-0 lg:w-auto lg:pt-0">
+              <Link href="/analyze" className={`${link} whitespace-nowrap`}>{t("nav_analyze")}</Link>
+              <Link href="/corpus" className={`${link} whitespace-nowrap`}>{t("nav_corpus")}</Link>
+              <Link href="/survey" className={`${link} whitespace-nowrap`}>{t("nav_survey")}</Link>
               <Link href="/about" className={`${link} whitespace-nowrap`}>{t("nav_about")}</Link>
+              <div className="ml-auto shrink-0 pr-3 sm:hidden">{langSwitch}</div>
             </div>
             <span className="flex-1" />
-            <Link href="/login" className={link}>{t("nav_login")}</Link>
-            <Link href="/register" className="rounded-lg bg-indigo-800 px-4 py-2 font-medium text-white shadow-sm transition-colors hover:bg-indigo-900">{t("nav_register")}</Link>
-            <div className="ml-2">{langSwitch}</div>
+            <Link href="/login" className={`${link} whitespace-nowrap max-sm:px-2`}>{t("nav_login")}</Link>
+            <Link href="/register" className="whitespace-nowrap rounded-lg bg-indigo-800 px-3 py-2 font-medium text-white shadow-sm transition-colors hover:bg-indigo-900 max-sm:px-2.5 max-sm:text-[13px] sm:px-4">{t("nav_register")}</Link>
+            <div className="ml-2 hidden sm:block">{langSwitch}</div>
           </nav>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">{children}</main>

@@ -15,6 +15,7 @@ export type AnalyzeOut =
       strategy: { code: string; nameUz: string; nameEn: string; parentUz?: string; parentEn?: string; descUz: string; descEn: string } | null;
       factors: { type: string; value: string; labelUz: string; labelEn: string }[];
       explanation: string; example: string; suggestion: string;
+      recommendation: { fromUz: string; fromEn: string; toUz: string; toEn: string; reason: string } | null;
     };
 
 const GUEST_LIMIT = 3;
@@ -61,10 +62,10 @@ export async function runAnalysis(_: AnalyzeOut | null, fd: FormData): Promise<A
     const uiLang = await getLang();
     const r = await analyze({ text, lang, situation, given, uiLang });
     const saved = await one<{ id: number }>(
-      `INSERT INTO analyses (user_id,guest_key,input_text,input_lang,situation,input_factors,strategy_code,factors,explanation,example,suggestion,source,matched_unit_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+      `INSERT INTO analyses (user_id,guest_key,input_text,input_lang,situation,input_factors,strategy_code,factors,explanation,example,suggestion,source,matched_unit_id,recommended_code,recommendation)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
       [user?.id ?? null, user ? null : guestKey, text, lang, situation, given, r.strategyCode, r.factors,
-        r.explanation, r.example, r.suggestion, r.source, r.matchedUnitId],
+        r.explanation, r.example, r.suggestion, r.source, r.matchedUnitId, r.recommendedCode, r.recommendation],
     );
 
     const s = await one<{ code: string; name_uz: string; name_en: string; desc_uz: string; desc_en: string; p_uz: string | null; p_en: string | null }>(
@@ -77,10 +78,20 @@ export async function runAnalysis(_: AnalyzeOut | null, fd: FormData): Promise<A
       .filter((f): f is NonNullable<typeof f> => !!f)
       .map((f) => ({ type: f.type, value: f.value, labelUz: f.label_uz, labelEn: f.label_en }));
 
+    // Tavsiya: aniqlangan asosiy tur -> vaziyatga mosroq asosiy tur
+    let recommendation: Extract<AnalyzeOut, { ok: true }>["recommendation"] = null;
+    if (r.recommendedCode && s) {
+      const from = s.p_uz ? { uz: s.p_uz, en: s.p_en ?? "" } : { uz: s.name_uz, en: s.name_en };
+      const to = await one<{ name_uz: string; name_en: string }>(
+        "SELECT name_uz,name_en FROM strategies WHERE code=$1", [r.recommendedCode]);
+      if (to) recommendation = { fromUz: from.uz, fromEn: from.en, toUz: to.name_uz, toEn: to.name_en, reason: r.recommendation };
+    }
+
     return {
       ok: true, id: saved!.id, source: r.source,
       strategy: s && { code: s.code, nameUz: s.name_uz, nameEn: s.name_en, parentUz: s.p_uz ?? undefined, parentEn: s.p_en ?? undefined, descUz: s.desc_uz, descEn: s.desc_en },
       factors, explanation: r.explanation, example: r.example, suggestion: r.suggestion,
+      recommendation,
     };
   } catch (e) {
     console.error(e);

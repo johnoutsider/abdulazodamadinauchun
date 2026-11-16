@@ -92,6 +92,17 @@ export default function AnalyzeForm({ lang, t, options, typeLabels }: {
                 </ul>
               </div>
             )}
+            {state.recommendation && (
+              <div className="mx-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <div className="text-xs font-semibold uppercase tracking-wide text-amber-800">{t.r_recommend}</div>
+                <p className="mt-1 font-medium leading-relaxed text-amber-950">
+                  {t.r_rec_tpl
+                    .replace("{from}", `«${name(state.recommendation.fromUz, state.recommendation.fromEn)}»`)
+                    .replace("{to}", `«${name(state.recommendation.toUz, state.recommendation.toEn)}»`)}
+                </p>
+                {state.recommendation.reason && <p className="mt-1 text-sm leading-relaxed text-amber-900">{state.recommendation.reason}</p>}
+              </div>
+            )}
             {state.explanation && <Block title={t.r_explain} text={state.explanation} />}
             {state.example && <Block title={t.r_example} text={state.example} />}
             {state.suggestion && <Block title={t.r_suggest} text={state.suggestion} />}

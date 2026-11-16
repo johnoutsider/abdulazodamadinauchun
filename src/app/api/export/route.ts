@@ -26,7 +26,7 @@ export async function GET(req: Request) {
               a.input_factors->>'distance' AS in_distance, a.input_factors->>'formality' AS in_formality,
               a.strategy_code, a.factors->>'age' AS age, a.factors->>'gender' AS gender, a.factors->>'status' AS status,
               a.factors->>'distance' AS distance, a.factors->>'formality' AS formality,
-              a.source, a.feedback, a.explanation, a.example, a.suggestion
+              a.source, a.feedback, a.explanation, a.example, a.suggestion, a.recommended_code, a.recommendation
        FROM analyses a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id`);
   } else if (type === "units") {
     rows = await query(
